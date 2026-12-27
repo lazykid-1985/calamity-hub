@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calamity Hub</title>
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#080d19;color:#eaf1ff;font-family:Arial,sans-serif}
@@ -28,6 +29,7 @@ section{padding:65px 8%}
 .auth-box p{color:#91a2bc;line-height:1.6;margin-bottom:15px}
 .auth-box input{width:100%;padding:14px;background:#080d19;border:1px solid #263a57;border-radius:8px;color:white;margin:12px 0}
 .auth-box button{width:100%;padding:14px;background:#2389ed;border:0;border-radius:8px;color:white;font-weight:bold;cursor:pointer}
+.auth-box button:disabled{opacity:.6;cursor:not-allowed}
 #authMessage{margin-top:15px;font-size:14px}
 .search{width:100%;padding:15px;background:#101b2d;border:1px solid #263a57;border-radius:9px;color:white;margin-bottom:25px;outline:none}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
@@ -64,6 +66,7 @@ section{padding:50px 5%}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -77,6 +80,7 @@ section{padding:50px 5%}
 </header>
 
 <main>
+
 <section class="hero" id="home">
   <div class="tag">ROBLOX DEVELOPMENT RESOURCE HUB</div>
   <h1>Build Beyond <span>Limits.</span></h1>
@@ -87,11 +91,15 @@ section{padding:50px 5%}
 <section id="redeem">
   <div class="auth-box">
     <h2>Calamity Access</h2>
-    <p>Log in with Discord and enter your unique access code to unlock the resource library.</p>
+    <p>Log in with Discord. If your Discord account already has a valid access key, Calamity will automatically verify it.</p>
+
     <a class="btn" href="/api/auth/login">Login with Discord</a>
+
     <input id="accessCode" type="text" placeholder="Enter your CAL- access code" maxlength="28">
+
     <button id="redeemButton" onclick="redeemCode()">Verify Access Code</button>
-    <p id="authMessage"></p>
+
+    <p id="authMessage" aria-live="polite"></p>
   </div>
 </section>
 
@@ -111,6 +119,7 @@ section{padding:50px 5%}
   </div>
 
   <div class="cards" id="cards">
+
     <article class="card" data-category="systems">
       <div class="category">Systems</div>
       <h3>Leaderstats System</h3>
@@ -131,6 +140,7 @@ section{padding:50px 5%}
       <p>A small utility for displaying useful player information.</p>
       <button onclick="openScript('utilities')">View Script</button>
     </article>
+
   </div>
 
   <p class="empty" id="empty">No resources found. Try another search.</p>
@@ -143,6 +153,7 @@ section{padding:50px 5%}
   </div>
   <p>Calamity Hub is a community-focused library for Roblox developers. Our goal is to make useful development resources easier to discover and understand.</p>
 </section>
+
 </main>
 
 <div class="modal" id="scriptModal">
@@ -151,7 +162,9 @@ section{padding:50px 5%}
       <h2 id="scriptTitle">Script Viewer</h2>
       <button class="close" onclick="closeScript()">Close ✕</button>
     </div>
+
     <p class="modal-desc" id="scriptDescription"></p>
+
     <div class="code-header">
       <span>Luau / Roblox Lua</span>
       <div class="code-actions">
@@ -159,6 +172,7 @@ section{padding:50px 5%}
         <button onclick="downloadScript()">Download</button>
       </div>
     </div>
+
     <pre><code id="scriptCode"></code></pre>
   </div>
 </div>
@@ -169,7 +183,9 @@ section{padding:50px 5%}
 </footer>
 
 <script>
+
 const scripts = {
+
   leaderstats: {
     title:"Leaderstats System",
     description:"Place this Script inside ServerScriptService. It creates Coins and Level statistics for each player.",
@@ -190,6 +206,7 @@ const scripts = {
     level.Parent = leaderstats
 end)`
   },
+
   interface: {
     title:"Interface Starter",
     description:"Place this LocalScript inside StarterPlayerScripts. It creates a simple welcome notification.",
@@ -213,6 +230,7 @@ label.Parent = screenGui
 Instance.new("UICorner", label).CornerRadius =
     UDim.new(0, 10)`
   },
+
   utilities: {
     title:"Developer Utilities",
     description:"Place this Script inside ServerScriptService. It prints player join and leave messages.",
@@ -227,15 +245,67 @@ Players.PlayerRemoving:Connect(function(player)
     print(player.Name .. " left the game.")
 end)`
   }
+
 };
 
 let currentScript = null;
 
+// CHECK DISCORD ACCESS
+async function checkAccess(){
+
+  const library = document.getElementById("library");
+  const message = document.getElementById("authMessage");
+
+  library.style.display = "none";
+
+  try {
+
+    const response = await fetch("/api/access", {
+      method:"GET",
+      credentials:"same-origin",
+      cache:"no-store"
+    });
+
+    if(!response.ok){
+      message.textContent = "Log in with Discord and verify your access key.";
+      message.style.color = "#91a2bc";
+      return false;
+    }
+
+    const result = await response.json();
+
+    if(result.authenticated && result.access){
+
+      library.style.display = "block";
+
+      message.textContent = "Your Calamity access is active!";
+      message.style.color = "#55d99a";
+
+      return true;
+    }
+
+    message.textContent = "Discord login successful, but you need an active access key.";
+    message.style.color = "#ff7373";
+
+    return false;
+
+  } catch(error){
+
+    message.textContent = "Could not check access. Please try again.";
+    message.style.color = "#ff7373";
+
+    return false;
+  }
+}
+
+// SCRIPT VIEWER
 function openScript(id){
+
   const script = scripts[id];
   if(!script) return;
 
   currentScript = script;
+
   document.getElementById("scriptTitle").textContent = script.title;
   document.getElementById("scriptDescription").textContent = script.description;
   document.getElementById("scriptCode").textContent = script.code;
@@ -246,47 +316,74 @@ function closeScript(){
   document.getElementById("scriptModal").style.display = "none";
 }
 
+// COPY SCRIPT
 async function copyScript(){
+
   if(!currentScript) return;
+
   try{
+
     await navigator.clipboard.writeText(currentScript.code);
     alert("Script copied successfully!");
+
   }catch(error){
+
     alert("Copy failed. Please select and copy the code manually.");
   }
 }
 
+// DOWNLOAD SCRIPT
 function downloadScript(){
+
   if(!currentScript) return;
-  const blob = new Blob([currentScript.code], {type:"text/plain"});
+
+  const blob = new Blob([currentScript.code], {
+    type:"text/plain"
+  });
+
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
+
   link.href = url;
   link.download = currentScript.filename;
   link.click();
+
   URL.revokeObjectURL(url);
 }
 
+// CLOSE MODAL
 document.getElementById("scriptModal").addEventListener("click",function(event){
-  if(event.target === this) closeScript();
+
+  if(event.target === this){
+    closeScript();
+  }
+
 });
 
+// SEARCH AND FILTER
 const search = document.getElementById("search");
 const cards = [...document.querySelectorAll(".card")];
 const filters = [...document.querySelectorAll(".filter")];
 const empty = document.getElementById("empty");
+
 let category = "all";
 
 function updateCards(){
+
   const term = search.value.toLowerCase();
   let visible = 0;
 
   cards.forEach(card => {
+
     const matchesText = card.innerText.toLowerCase().includes(term);
     const matchesCategory = category === "all" || card.dataset.category === category;
+
     const show = matchesText && matchesCategory;
+
     card.style.display = show ? "block" : "none";
+
     if(show) visible++;
+
   });
 
   empty.style.display = visible ? "none" : "block";
@@ -295,22 +392,33 @@ function updateCards(){
 search.addEventListener("input", updateCards);
 
 filters.forEach(button => {
+
   button.addEventListener("click", () => {
+
     filters.forEach(item => item.classList.remove("active"));
+
     button.classList.add("active");
+
     category = button.dataset.category;
+
     updateCards();
+
   });
+
 });
 
+// MANUAL ACCESS CODE REDEMPTION
 async function redeemCode(){
+
   const code = document.getElementById("accessCode").value.trim();
   const message = document.getElementById("authMessage");
   const button = document.getElementById("redeemButton");
 
   if(!code){
+
     message.textContent = "Please enter your access code.";
     message.style.color = "#ff7373";
+
     return;
   }
 
@@ -318,29 +426,57 @@ async function redeemCode(){
   button.textContent = "Verifying...";
 
   try{
+
     const response = await fetch("/api/verify", {
+
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      credentials:"same-origin",
+
       body:JSON.stringify({code})
+
     });
 
     const result = await response.json();
 
-    if(!response.ok) throw new Error(result.error || "Verification failed.");
+    if(!response.ok){
+      throw new Error(result.error || "Verification failed.");
+    }
 
-    message.textContent = "Code accepted! Library unlocked for this page.";
-    message.style.color = "#55d99a";
-    document.getElementById("library").style.display = "block";
-    document.getElementById("library").scrollIntoView({behavior:"smooth"});
+    const unlocked = await checkAccess();
+
+    if(unlocked){
+
+      document.getElementById("library").scrollIntoView({
+        behavior:"smooth"
+      });
+
+    }else{
+
+      message.textContent = "Code processed, but no active access grant was found.";
+      message.style.color = "#ff7373";
+
+    }
 
   }catch(error){
+
     message.textContent = error.message;
     message.style.color = "#ff7373";
+
   }
 
   button.disabled = false;
   button.textContent = "Verify Access Code";
 }
+
+// AUTOMATIC CHECK WHEN WEBSITE OPENS
+checkAccess();
+
 </script>
+
 </body>
 </html>
