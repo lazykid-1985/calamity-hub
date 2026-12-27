@@ -1,5 +1,6 @@
 
 const crypto = require("crypto");
+const supabase = require("../../database");
 
 function sign(value) {
   return crypto
@@ -32,9 +33,8 @@ module.exports = async (req, res) => {
   const [savedState, savedSignature] = stateCookie.split(".");
   const { code, state } = req.query;
 
-  res.setHeader("Set-Cookie",
-    "oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=0"
-  );
+  const clearStateCookie =
+    "oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=0";
 
   if (
     !code ||
@@ -44,6 +44,7 @@ module.exports = async (req, res) => {
     !safeEqual(state, savedState) ||
     !safeEqual(sign(savedState), savedSignature)
   ) {
+    res.setHeader("Set-Cookie", clearStateCookie);
     return res.status(400).send("Invalid login session. Please try again.");
   }
 
@@ -66,6 +67,7 @@ module.exports = async (req, res) => {
     );
 
     if (!tokenResponse.ok) {
+      res.setHeader("Set-Cookie", clearStateCookie);
       return res.status(401).send("Discord login failed. Please try again.");
     }
 
@@ -81,22 +83,44 @@ module.exports = async (req, res) => {
     );
 
     if (!userResponse.ok) {
+      res.setHeader("Set-Cookie", clearStateCookie);
       return res.status(401).send("Could not verify your Discord account.");
     }
 
     const user = await userResponse.json();
+
+    // Automatically check and redeem an assigned access key.
+    const { data: accessGranted, error: accessError } =
+      await supabase.rpc("redeem_access_for_discord", {
+        p_discord_user_id: user.id
+      });
+
+    if (accessError) {
+      console.error("Automatic access verification error:", accessError.message);
+      res.setHeader("Set-Cookie", clearStateCookie);
+      return res.status(500).send("Could not verify access. Please try again.");
+    }
+
+    // Create the Discord login session.
     const expires = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
     const session = `${user.id}.${expires}`;
     const signature = sign(session);
 
-    res.setHeader("Set-Cookie",
+    res.setHeader("Set-Cookie", [
+      clearStateCookie,
       `calamity_session=${session}.${signature}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`
-    );
+    ]);
 
-    return res.redirect(302, "/?login=success");
+    const accessStatus = accessGranted ? "granted" : "needed";
+
+    return res.redirect(
+      302,
+      `/?login=success&access=${accessStatus}`
+    );
 
   } catch (error) {
     console.error("OAuth callback error:", error.message);
+    res.setHeader("Set-Cookie", clearStateCookie);
     return res.status(500).send("Login error. Please try again.");
   }
 };
