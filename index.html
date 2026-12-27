@@ -5,7 +5,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calamity Hub</title>
-<style>
+<style>.auth-box{
+  max-width:500px;
+  margin:0 auto;
+  padding:30px;
+  background:#101a2b;
+  border:1px solid #263a57;
+  border-radius:12px;
+  text-align:center;
+}
+.auth-box h2{margin-bottom:12px}
+.auth-box p{color:#91a2bc;line-height:1.6;margin-bottom:20px}
+.auth-box input{
+  width:100%;
+  padding:14px;
+  background:#080d19;
+  border:1px solid #263a57;
+  border-radius:8px;
+  color:white;
+  margin-bottom:12px;
+}
+.auth-box button{
+  width:100%;
+  padding:14px;
+  background:#2389ed;
+  border:0;
+  border-radius:8px;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+#authMessage{margin-top:15px;font-size:14px}
+#library{display:none}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#080d19;color:#eaf1ff;font-family:Arial,sans-serif}
 header{height:75px;padding:0 8%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #18243a;background:#0b1220}
@@ -61,7 +92,29 @@ footer{text-align:center;padding:30px 15px;color:#71829c;font-size:13px}
   <p>Your central hub for Roblox Studio scripts, development resources, and tools. Explore, learn, and create something great.</p>
   <a class="btn" href="#library">Explore Library →</a>
 </section>
+<section id="redeem">
+  <div class="auth-box">
+    <h2>Calamity Access</h2>
+    <p>Log in with Discord and enter your unique access code to unlock the resource library.</p>
 
+    <a class="btn" href="/api/auth/login">Login with Discord</a>
+
+    <div style="height:25px"></div>
+
+    <input
+      id="accessCode"
+      type="text"
+      placeholder="Enter your CAL- access code"
+      maxlength="28"
+    >
+
+    <button id="redeemButton" onclick="redeemCode()">
+      Verify Access Code
+    </button>
+
+    <p id="authMessage"></p>
+  </div>
+</section>
 <section id="library">
   <div class="section-head">
     <h2>Script Library</h2>
@@ -148,7 +201,46 @@ filters.forEach(button => {
     updateCards();
   });
 });
+async function redeemCode(){
+  const code = document.getElementById("accessCode").value.trim();
+  const message = document.getElementById("authMessage");
+  const button = document.getElementById("redeemButton");
 
+  if(!code){
+    message.textContent = "Please enter your access code.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Verifying...";
+
+  try{
+    const response = await fetch("/api/verify", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({code})
+    });
+
+    const result = await response.json();
+
+    if(!response.ok){
+      throw new Error(result.error || "Verification failed.");
+    }
+
+    message.textContent = "Access code verified successfully!";
+    message.style.color = "#55d99a";
+
+    document.getElementById("library").style.display = "block";
+    document.getElementById("library").scrollIntoView({behavior:"smooth"});
+
+  }catch(error){
+    message.textContent = error.message;
+    message.style.color = "#ff7373";
+  }
+
+  button.disabled = false;
+  button.textContent = "Verify Access Code";
+}
 function showInfo(name){
   alert(name + "\\n\\nResource details and access will be added soon.");
 }
