@@ -5,41 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calamity Hub</title>
-<style>.auth-box{
-  max-width:500px;
-  margin:0 auto;
-  padding:30px;
-  background:#101a2b;
-  border:1px solid #263a57;
-  border-radius:12px;
-  text-align:center;
-}
-.auth-box h2{margin-bottom:12px}
-.auth-box p{color:#91a2bc;line-height:1.6;margin-bottom:20px}
-.auth-box input{
-  width:100%;
-  padding:14px;
-  background:#080d19;
-  border:1px solid #263a57;
-  border-radius:8px;
-  color:white;
-  margin-bottom:12px;
-}
-.auth-box button{
-  width:100%;
-  padding:14px;
-  background:#2389ed;
-  border:0;
-  border-radius:8px;
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-}
-#authMessage{margin-top:15px;font-size:14px}
-#library{display:none}
+<style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#080d19;color:#eaf1ff;font-family:Arial,sans-serif}
-header{height:75px;padding:0 8%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #18243a;background:#0b1220}
+header{height:75px;padding:0 8%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #18243a;background:#0b1220;position:sticky;top:0;z-index:5}
 .logo{font-size:23px;font-weight:800;color:#48a5ff}
 nav a{color:#a9b8d0;text-decoration:none;margin-left:25px;font-size:14px}
 nav a:hover{color:#48a5ff}
@@ -48,21 +17,26 @@ nav a:hover{color:#48a5ff}
 h1{font-size:clamp(38px,7vw,65px);margin-bottom:18px}
 h1 span{color:#48a5ff}
 .hero p{color:#9eacc3;max-width:570px;margin:auto;line-height:1.7}
-.btn{display:inline-block;margin-top:30px;padding:14px 25px;background:#2389ed;color:white;text-decoration:none;border-radius:8px;font-weight:bold}
+.btn{display:inline-block;margin-top:25px;padding:14px 25px;background:#2389ed;color:white;text-decoration:none;border-radius:8px;font-weight:bold;border:0;cursor:pointer}
 .btn:hover{background:#46a2ff}
 section{padding:65px 8%}
 .section-head{margin-bottom:28px}
 .section-head h2{font-size:28px;margin-bottom:10px}
 .section-head p{color:#8798b3;font-size:14px}
+.auth-box{max-width:500px;margin:0 auto;padding:30px;background:#101a2b;border:1px solid #263a57;border-radius:12px;text-align:center}
+.auth-box h2{margin-bottom:12px}
+.auth-box p{color:#91a2bc;line-height:1.6;margin-bottom:15px}
+.auth-box input{width:100%;padding:14px;background:#080d19;border:1px solid #263a57;border-radius:8px;color:white;margin:12px 0}
+.auth-box button{width:100%;padding:14px;background:#2389ed;border:0;border-radius:8px;color:white;font-weight:bold;cursor:pointer}
+#authMessage{margin-top:15px;font-size:14px}
 .search{width:100%;padding:15px;background:#101b2d;border:1px solid #263a57;border-radius:9px;color:white;margin-bottom:25px;outline:none}
-.search:focus{border-color:#48a5ff}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
 .filter{background:#111d30;border:1px solid #263a57;color:#aabbd4;padding:9px 15px;border-radius:7px;cursor:pointer}
 .filter.active,.filter:hover{background:#17477a;border-color:#48a5ff;color:white}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .card{background:#101a2b;border:1px solid #1d304b;border-radius:12px;padding:23px;transition:.2s}
 .card:hover{transform:translateY(-4px);border-color:#328de0}
-.card .category{font-size:11px;color:#62b2ff;text-transform:uppercase;letter-spacing:1px}
+.category{font-size:11px;color:#62b2ff;text-transform:uppercase;letter-spacing:1px}
 .card h3{margin:14px 0 10px}
 .card p{color:#91a2bc;font-size:14px;line-height:1.6}
 .card button{margin-top:20px;background:#1b65a9;border:0;color:white;padding:10px 15px;border-radius:6px;cursor:pointer}
@@ -71,7 +45,23 @@ section{padding:65px 8%}
 .about{background:#0d1728;border-top:1px solid #1a2a42;border-bottom:1px solid #1a2a42}
 .about p{max-width:700px;color:#9eacc3;line-height:1.8}
 footer{text-align:center;padding:30px 15px;color:#71829c;font-size:13px}
-@media(max-width:600px){header{padding:0 5%}nav a{margin-left:10px;font-size:12px}section{padding:50px 5%}.hero{padding:75px 18px}}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:20;padding:20px;overflow-y:auto}
+.modal-box{max-width:850px;margin:5vh auto;background:#101a2b;border:1px solid #263a57;border-radius:13px;padding:25px}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:15px}
+.close{background:#263a57;color:white;border:0;border-radius:6px;padding:9px 13px;cursor:pointer}
+.modal-desc{color:#91a2bc;line-height:1.6;margin-bottom:18px}
+.code-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#0b1220;padding:12px;border:1px solid #263a57;border-bottom:0;border-radius:8px 8px 0 0}
+.code-actions{display:flex;gap:8px}
+.code-actions button{background:#1b65a9;color:white;border:0;padding:9px 12px;border-radius:6px;cursor:pointer}
+pre{background:#070b13;border:1px solid #263a57;padding:20px;border-radius:0 0 8px 8px;overflow:auto;color:#b9d7ff;font-size:13px;line-height:1.7;white-space:pre}
+#library{display:none}
+@media(max-width:600px){
+header{padding:0 5%}
+nav a{margin-left:10px;font-size:12px}
+section{padding:50px 5%}
+.hero{padding:75px 18px}
+.modal-box{padding:16px}
+}
 </style>
 </head>
 <body>
@@ -80,6 +70,7 @@ footer{text-align:center;padding:30px 15px;color:#71829c;font-size:13px}
   <div class="logo">CALAMITY HUB</div>
   <nav>
     <a href="#home">Home</a>
+    <a href="#redeem">Access</a>
     <a href="#library">Library</a>
     <a href="#about">About</a>
   </nav>
@@ -90,31 +81,20 @@ footer{text-align:center;padding:30px 15px;color:#71829c;font-size:13px}
   <div class="tag">ROBLOX DEVELOPMENT RESOURCE HUB</div>
   <h1>Build Beyond <span>Limits.</span></h1>
   <p>Your central hub for Roblox Studio scripts, development resources, and tools. Explore, learn, and create something great.</p>
-  <a class="btn" href="#library">Explore Library →</a>
+  <a class="btn" href="#redeem">Get Access</a>
 </section>
+
 <section id="redeem">
   <div class="auth-box">
     <h2>Calamity Access</h2>
     <p>Log in with Discord and enter your unique access code to unlock the resource library.</p>
-
     <a class="btn" href="/api/auth/login">Login with Discord</a>
-
-    <div style="height:25px"></div>
-
-    <input
-      id="accessCode"
-      type="text"
-      placeholder="Enter your CAL- access code"
-      maxlength="28"
-    >
-
-    <button id="redeemButton" onclick="redeemCode()">
-      Verify Access Code
-    </button>
-
+    <input id="accessCode" type="text" placeholder="Enter your CAL- access code" maxlength="28">
+    <button id="redeemButton" onclick="redeemCode()">Verify Access Code</button>
     <p id="authMessage"></p>
   </div>
 </section>
+
 <section id="library">
   <div class="section-head">
     <h2>Script Library</h2>
@@ -134,24 +114,25 @@ footer{text-align:center;padding:30px 15px;color:#71829c;font-size:13px}
     <article class="card" data-category="systems">
       <div class="category">Systems</div>
       <h3>Leaderstats System</h3>
-      <p>A starting point for displaying player statistics such as coins, levels, and experience.</p>
-      <button onclick="showInfo('Leaderstats System')">View Details</button>
+      <p>A basic player statistics system for coins and levels.</p>
+      <button onclick="openScript('leaderstats')">View Script</button>
     </article>
 
     <article class="card" data-category="ui">
       <div class="category">UI</div>
       <h3>Interface Starter</h3>
-      <p>A simple interface resource to help organize menus and in-game information.</p>
-      <button onclick="showInfo('Interface Starter')">View Details</button>
+      <p>A simple Roblox interface starter with a welcome message.</p>
+      <button onclick="openScript('interface')">View Script</button>
     </article>
 
     <article class="card" data-category="utilities">
       <div class="category">Utilities</div>
       <h3>Developer Utilities</h3>
-      <p>Helpful development patterns for debugging and organizing your Roblox Studio projects.</p>
-      <button onclick="showInfo('Developer Utilities')">View Details</button>
+      <p>A small utility for displaying useful player information.</p>
+      <button onclick="openScript('utilities')">View Script</button>
     </article>
   </div>
+
   <p class="empty" id="empty">No resources found. Try another search.</p>
 </section>
 
@@ -160,9 +141,27 @@ footer{text-align:center;padding:30px 15px;color:#71829c;font-size:13px}
     <h2>About Calamity Hub</h2>
     <p>One hub. More possibilities.</p>
   </div>
-  <p>Calamity Hub is a community-focused library for Roblox developers. Our goal is to make useful development resources easier to discover and understand. More features and resources are coming soon.</p>
+  <p>Calamity Hub is a community-focused library for Roblox developers. Our goal is to make useful development resources easier to discover and understand.</p>
 </section>
 </main>
+
+<div class="modal" id="scriptModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h2 id="scriptTitle">Script Viewer</h2>
+      <button class="close" onclick="closeScript()">Close ✕</button>
+    </div>
+    <p class="modal-desc" id="scriptDescription"></p>
+    <div class="code-header">
+      <span>Luau / Roblox Lua</span>
+      <div class="code-actions">
+        <button onclick="copyScript()">Copy Code</button>
+        <button onclick="downloadScript()">Download</button>
+      </div>
+    </div>
+    <pre><code id="scriptCode"></code></pre>
+  </div>
+</div>
 
 <footer>
   © 2026 Calamity Hub. All rights reserved.<br><br>
@@ -170,6 +169,108 @@ footer{text-align:center;padding:30px 15px;color:#71829c;font-size:13px}
 </footer>
 
 <script>
+const scripts = {
+  leaderstats: {
+    title:"Leaderstats System",
+    description:"Place this Script inside ServerScriptService. It creates Coins and Level statistics for each player.",
+    filename:"Leaderstats.lua",
+    code:`game.Players.PlayerAdded:Connect(function(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Value = 0
+    coins.Parent = leaderstats
+
+    local level = Instance.new("IntValue")
+    level.Name = "Level"
+    level.Value = 1
+    level.Parent = leaderstats
+end)`
+  },
+  interface: {
+    title:"Interface Starter",
+    description:"Place this LocalScript inside StarterPlayerScripts. It creates a simple welcome notification.",
+    filename:"InterfaceStarter.lua",
+    code:`local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "WelcomeUI"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(0, 300, 0, 55)
+label.Position = UDim2.new(0.5, -150, 0, 30)
+label.BackgroundColor3 = Color3.fromRGB(20, 35, 60)
+label.TextColor3 = Color3.fromRGB(255, 255, 255)
+label.TextScaled = true
+label.Text = "Welcome to the game!"
+label.Parent = screenGui
+
+Instance.new("UICorner", label).CornerRadius =
+    UDim.new(0, 10)`
+  },
+  utilities: {
+    title:"Developer Utilities",
+    description:"Place this Script inside ServerScriptService. It prints player join and leave messages.",
+    filename:"DeveloperUtilities.lua",
+    code:`local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+    print(player.Name .. " joined the game.")
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    print(player.Name .. " left the game.")
+end)`
+  }
+};
+
+let currentScript = null;
+
+function openScript(id){
+  const script = scripts[id];
+  if(!script) return;
+
+  currentScript = script;
+  document.getElementById("scriptTitle").textContent = script.title;
+  document.getElementById("scriptDescription").textContent = script.description;
+  document.getElementById("scriptCode").textContent = script.code;
+  document.getElementById("scriptModal").style.display = "block";
+}
+
+function closeScript(){
+  document.getElementById("scriptModal").style.display = "none";
+}
+
+async function copyScript(){
+  if(!currentScript) return;
+  try{
+    await navigator.clipboard.writeText(currentScript.code);
+    alert("Script copied successfully!");
+  }catch(error){
+    alert("Copy failed. Please select and copy the code manually.");
+  }
+}
+
+function downloadScript(){
+  if(!currentScript) return;
+  const blob = new Blob([currentScript.code], {type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = currentScript.filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("scriptModal").addEventListener("click",function(event){
+  if(event.target === this) closeScript();
+});
+
 const search = document.getElementById("search");
 const cards = [...document.querySelectorAll(".card")];
 const filters = [...document.querySelectorAll(".filter")];
@@ -201,6 +302,7 @@ filters.forEach(button => {
     updateCards();
   });
 });
+
 async function redeemCode(){
   const code = document.getElementById("accessCode").value.trim();
   const message = document.getElementById("authMessage");
@@ -208,6 +310,7 @@ async function redeemCode(){
 
   if(!code){
     message.textContent = "Please enter your access code.";
+    message.style.color = "#ff7373";
     return;
   }
 
@@ -223,13 +326,10 @@ async function redeemCode(){
 
     const result = await response.json();
 
-    if(!response.ok){
-      throw new Error(result.error || "Verification failed.");
-    }
+    if(!response.ok) throw new Error(result.error || "Verification failed.");
 
-    message.textContent = "Access code verified successfully!";
+    message.textContent = "Code accepted! Library unlocked for this page.";
     message.style.color = "#55d99a";
-
     document.getElementById("library").style.display = "block";
     document.getElementById("library").scrollIntoView({behavior:"smooth"});
 
@@ -241,10 +341,6 @@ async function redeemCode(){
   button.disabled = false;
   button.textContent = "Verify Access Code";
 }
-function showInfo(name){
-  alert(name + "\\n\\nResource details and access will be added soon.");
-}
 </script>
-
 </body>
 </html>
